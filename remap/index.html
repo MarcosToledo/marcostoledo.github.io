@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Remap for Ampero Mini</title>
+<meta name="description" content="Free, unofficial firmware for the Hotone Ampero Mini. New screens that show what each footswitch turns on.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F7BE59">
+<meta property="og:title" content="Remap for Ampero Mini"><meta property="og:description" content="Free, unofficial firmware with new screens for the Hotone Ampero Mini."><meta property="og:image" content="https://marcostoledo.github.io/remap/assets/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/pedal.css"><link rel="stylesheet" href="assets/site.css"></head><body>
+<header><a class="logo" href="#top" id="top">Remap</a><nav aria-label="Sections"><a href="#versions">Two versions</a><a href="#features">What it does</a><a href="#download">Download</a><a href="#build">Build on it</a></nav><a href="pt/index.html" hreflang="pt-BR" lang="pt-BR">Português</a></header>
+<main><div class="hero"><div>
+<h1>Custom firmware for the Hotone Ampero Mini</h1>
+<p>Remap redraws the touchscreen so you can see what each footswitch turns on. It’s free, unofficial and made by a player.</p>
+<div class="ks"><a class="key dk" href="#download" data-goatcounter-click="hero-download">Download and status</a></div></div>
+<div><div class="pw"><div class="pedal"><img src="assets/pedal.webp" width="999" height="859" alt="Render of a cream pedal with a touchscreen and two crystal footswitches"><div id="lcd" role="group" aria-label="Touchable demo of the Remap Machine screen"></div><button class="pisa" id="fs1" aria-label="Footswitch 1, drive"><img src="assets/fs1-off.webp" alt=""></button><button class="pisa off" id="fs2" aria-label="Footswitch 2, delay and reverb"><img src="assets/fs2-off.webp" alt=""></button></div></div>
+<p id="hint" role="status">Tap a footswitch on the pedal, or hold the preset name on the screen.</p></div></div>
+<section class="og w" id="versions"><div class="top"><img src="assets/remap-og.webp" width="1620" height="1170" alt="Render of the pedal in the dark with the black Remap OG screen"><div><h2>Remap OG</h2><p>Black screen, thin lines, large text. Gold means a footswitch turned it on. Light means it’s on all the time.</p></div></div>
+<div class="sh"><figure><img loading="lazy" src="assets/og-edit.webp" width="800" height="480" alt="Remap OG edit screen"><figcaption>Edit: the whole signal chain, in order</figcaption></figure><figure><img loading="lazy" src="assets/og-effect.webp" width="800" height="480" alt="Remap OG effect screen"><figcaption>Effect: model and values in one place</figcaption></figure><figure><img loading="lazy" src="assets/og-quick.webp" width="800" height="480" alt="Remap OG quick controls"><figcaption>Quick controls: hold the preset name</figcaption></figure></div>
+<small>Screens rendered in an emulator. The pedal is a 3D render, not a photo.</small></section>
+<section class="mc w"><div class="top"><h2>Remap Machine</h2><p>The same functions on a light panel with keys and faders, drawn to look like part of the pedal’s body. If it’s raised, you can press it. If it’s flat, it only informs. This is the one you can try at the top of the page.</p></div>
+<div class="sh"><figure><img loading="lazy" src="assets/machine-edit.webp" width="800" height="480" alt="Remap Machine edit screen"><figcaption>Edit: drag the blocks to reorder the chain</figcaption></figure><figure><img loading="lazy" src="assets/machine-effect.webp" width="800" height="480" alt="Remap Machine effect screen"><figcaption>Effect: faders you can grab</figcaption></figure><figure><img loading="lazy" src="assets/machine-quick.webp" width="800" height="480" alt="Remap Machine quick controls"><figcaption>Quick controls: hold the preset name</figcaption></figure></div>
+<small>Screens rendered in an emulator. Save, tuner, looper, drum, EXP and global work but still have the older dark look.</small></section>
+<section class="ft w" id="features"><h2>In both versions</h2><div class="ls">
+<div><h3>Footswitches you assign</h3><p>Each one turns on the effects you choose, one or several. Tap a block, then tap FS1 or FS2. Hold to add it to the group.</p></div>
+<div><h3>Names while you play</h3><p>The play screen shows what each footswitch controls and whether it’s on.</p></div>
+<div><h3>Your presets, in your order</h3><p>Open the list to load, reorder or hide presets.</p></div>
+<div><h3>Volume you can read</h3><p>The knob position shows on screen as you turn it.</p></div>
+<div><h3>An unsaved warning</h3><p>UNSAVED shows up when you changed the sound and haven’t saved.</p></div>
+<div><h3>Straight to edit</h3><p>Tap the preset name to open EDIT.</p></div>
+<div><h3>Three quick controls</h3><p>Hold the preset name to adjust three settings you choose, without leaving the play screen.</p></div>
+<div><h3>Tempo by touch</h3><p>Tap the BPM number in time with the song.</p></div>
+<div><h3>Preset level and exact tempo</h3><p>They have their own screen. Open it from VOL in EDIT.</p></div></div>
+<div class="gap"><div><h3>Shorter silence when you switch an effect</h3><p>Measured in an emulator. Delay and reverb switch with no gap. Changing presets also takes the time the pedal needs to load the models.</p></div>
+<div class="br"><div><span>Before</span><i>29 ms</i></div><div><span>Remap</span><i class="a" style="width:31%">7–9 ms</i></div></div></div></section>
+<section class="dl w" id="download"><h2>Download</h2><div class="g"><div>
+<div id="rel" data-with-repo hidden><div><p><a data-repo="/releases" data-goatcounter-click="releases">See all versions on GitHub</a></p></div></div>
+<div data-no-repo><h3>Not out yet</h3></div><p data-no-repo>The first release will show up here, with a builder for each version.</p>
+<p>There’s no ready-made .bin, because it would contain Hotone’s software. You download a builder, a page that makes the file on your computer from Hotone’s official firmware. <a href="#install">How to install</a></p>
+<h3>Before you install</h3><ul><li>Remap OG V4 and Remap Machine V7 were tested in an emulator. Earlier builds have run on my own pedal, these two haven’t yet.</li><li>An early build froze on my pedal and I never found out why.</li><li>Factory presets, the IN/OUT meters and HSM’s scenes have no button on screen.</li><li>Hotone doesn’t support this firmware. You install it at your own risk.</li></ul></div>
+<div><h3>Hear about new versions</h3><p>Leave your name, email and which pedal you have. It’s optional, and the download never depends on it.</p>
+<p data-with-form hidden><a class="key" id="join" data-goatcounter-click="sign-up">Sign up</a></p><p data-no-form><b>Sign-up opens with the first download.</b></p>
+<p><a href="privacy.html">What happens to your data</a></p></div></div></section>
+<section class="ft w" id="install"><h2>How to install</h2><p class="av"><b>Installing erases your presets.</b> Do the backup in step 3 first.</p><ol class="ls">
+<li><h3>Get Hotone’s file</h3><p>Download Ampero Mini Firmware V2.2 from <a href="https://www.hotone.com/support/12?expand=2">Hotone’s support page</a>. Keep it, it’s also your way back.</p></li>
+<li><h3>Build your Remap</h3><p>Download the builder for the version you want, open it in your browser and choose Hotone’s file. Nothing is uploaded. Save the .bin it makes.</p></li>
+<li><h3>Back up the pedal</h3><p>In Ampero Editor, use Export All Patches and write down your GLOBAL settings. Close the editor, then unplug power and USB.</p></li>
+<li><h3>Start in update mode</h3><p>Hold footswitch 1 while you connect the power. Then connect USB.</p></li>
+<li><h3>Install</h3><p>In Ampero Editor, open Update and choose the .bin. When it finishes, turn the pedal off and on.</p></li>
+<li><h3>Bring your presets back</h3><p>Import the backup and set GLOBAL again. To leave Remap, install Hotone’s V2.2 the same way.</p></li></ol>
+<small>The backup and update steps come from the HSM Studio instructions.</small></section>
+<section class="bd w" id="build"><div class="g"><div><h2>Build on it</h2><p>Draw a screen, fix a bug or try a new function. The source is available for non-commercial use, under Hotone’s license terms. Code from v0.1 to v0.9.6 was lost, so that part ships only as a binary patch. If you make your own version, tell me and I’ll link to it here.</p>
+<div class="ks" data-with-repo hidden><a class="key" data-repo="" data-goatcounter-click="source">Source on GitHub</a><a data-repo="/issues" data-goatcounter-click="issues">Report a problem or an idea</a></div><p data-no-repo><a href="https://github.com/MarcosToledo">MarcosToledo on GitHub</a></p></div>
+<div><h3>What comes next</h3><ul><li>The new look on the remaining Machine screens.</li><li>Asked by players: FX1 and FX2 effects in the FX3 slot. Not checked yet.</li></ul></div></div></section></main>
+<footer><div class="w"><p>Remap is made by MarcosToledo with Claude Code, on top of HSM Studio by hsmariotti. Thank you for that work.</p><p>Unofficial project, not affiliated with or supported by Hotone. Hotone and Ampero are names of their owner.</p><p><a href="privacy.html">Privacy</a></p></div></footer>
+<script src="assets/config.js"></script><script src="assets/pedal.js"></script><script src="assets/site.js"></script></body></html>
