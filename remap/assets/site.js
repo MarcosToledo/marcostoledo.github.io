@@ -9,6 +9,7 @@ show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `htt
 const ED = { og: 'OG', machine: 'Machine' }, base = document.querySelector('script[src$="site.js"]').src.replace(/site\.js.*$/, '');
 const pronta = k => { const m = /^Remap(OG|Machine)V(\d+)$/.exec(C.montar?.[k] || ''); return m && m[1] === ED[k] ? { arq: m[0], v: m[2] } : null; };
 const mb = n => (n / 1048576).toLocaleString(pt ? 'pt-BR' : 'en-US', { maximumFractionDigits: 1 }) + ' MB';
+const soEmu = n => (C.soEmulador || []).includes(n);
 let abre;
 const botoes = () => $$('[data-baixa]').forEach(p => {
   const k = p.dataset.baixa, a = pronta(k);
@@ -16,6 +17,7 @@ const botoes = () => $$('[data-baixa]').forEach(p => {
   if (!a) { const s = el('span', p.closest('.ed') ? L('Coming soon', 'Em breve') : L(`${ED[k]} coming soon`, `${ED[k]} em breve`)); s.className = 'breve'; p.replaceChildren(s); return; }
   if (!b) { b = el('button', L(`Download ${ED[k]} V${a.v}`, `Baixar ${ED[k]} V${a.v}`)); b.onclick = () => abre(k); p.append(b); }
   b.className = 'bt';
+  if (soEmu(a.arq) && !p.querySelector('.semteste')) { const n = el('p', L(`${ED[k]} V${a.v} hasn’t been tested on a pedal yet.`, `A ${ED[k]} V${a.v} ainda não foi testada na pedaleira.`)); n.className = 'semteste'; p.append(n); }
 });
 if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.repo}/releases?per_page=30`).then(r => r.ok ? r.json() : Promise.reject()).then(rs => {
   const li = [];
@@ -97,14 +99,16 @@ if ($('lcd')) {
       }
       diz(L('Checking and building…', 'Conferindo e montando…')); await traz(q.arq); const out = await montaBin(f, Uint8Array.from(atob(window.REMAP_DIF[q.arq]), c => c.charCodeAt(0))); if (v !== vez) return;
       const blob = new Blob([out], { type: 'application/octet-stream' }); url = URL.createObjectURL(blob); const s = $('m-salva'); s.href = url; s.download = q.arq + '.bin'; s.textContent = L(`Save ${q.arq}.bin`, `Salvar ${q.arq}.bin`);
-      etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
+      $('m-salva').className = 'bt'; $('m-segue').hidden = true; etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
     } catch (e) { if (v === vez) mao(ERRO[e.k] || ERRO.soma, true); }
   };
-  abre = k => { qual = pronta(k); if (!qual) return; $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; M.showModal(); if (C.oficial) usa(); else { limpa(); mao(); } };
+  abre = k => { qual = pronta(k); if (!qual) return; $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; $('m-teste').hidden = !soEmu(qual.arq); M.showModal(); if (C.oficial) usa(); else { limpa(); mao(); } };
   M.onclose = () => limpa(); M.onclick = e => { if (e.target === M) M.close(); };
   $('m-fecha').onclick = () => M.close(); $('m-meu').onclick = () => { limpa(); mao(); $('m-arq').focus(); };
   $('m-arq').onchange = e => { const f = e.target.files[0]; if (f) usa(f); };
-  $('m-salva').onclick = e => { if (C.previa) { e.preventDefault(); diz('O arquivo ficou pronto. A prévia não deixa salvar, o site deixa.'); return; } diz(L('Saved. Next, back up the pedal: see the install steps below.', 'Salvo. Agora faça a cópia da pedaleira: veja os passos abaixo.')); window.goatcounter?.count?.({ path: 'salvou-' + qual.arq, event: true }); };
+  const salvo = () => { $('m-salva').className = 'bt vaz'; $('m-segue').hidden = false; $('m-segue').focus({ preventScroll: true }); };
+  $('m-segue').onclick = () => { M.close(); $('copia').scrollIntoView({ block: 'center' }); $('copia').firstChild.focus({ preventScroll: true }); };
+  $('m-salva').onclick = e => { salvo(); if (C.previa) { e.preventDefault(); diz('O arquivo ficou pronto. A prévia não deixa salvar, o site deixa.'); return; } diz(L('Saved. Your presets come next, before you install.', 'Salvo. Antes de instalar, copie os seus presets.')); window.goatcounter?.count?.({ path: 'salvou-' + qual.arq, event: true }); };
   for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { if (!M.open) return; e.preventDefault(); M.classList.toggle('solta', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) usa(e.dataTransfer.files[0]); });
 
   // Corte de som em escala: 120 ms de largura
