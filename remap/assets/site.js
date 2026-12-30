@@ -6,7 +6,11 @@ const okRepo = /^[\w.-]+\/[\w.-]+$/.test(C.repo), okForm = /^\w+$/.test(C.tally)
 // Contagem: um aviso curto ao GoatCounter, sem script de terceiros e sem cookie. Vai só o que está aqui; se falhar ou for bloqueado, nada muda no site
 const conta = (p, extra) => { try { if (!okGoat || C.previa || navigator.webdriver || location.protocol !== 'https:') return; navigator.sendBeacon(`https://${C.goatcounter}.goatcounter.com/count?` + new URLSearchParams({ p, ...extra, rnd: Math.random().toString(36).slice(2, 7) })); } catch { } };
 const evento = (nome, titulo) => conta(nome, { e: 'true', t: titulo });
-{ let r = ''; try { const o = new URL(document.referrer); if (o.origin !== location.origin) r = o.origin; } catch { } conta(location.pathname.replace(/index\.html$/, ''), { t: document.title, ...(r && { r }) }); }
+// Origem: só o site de onde a pessoa veio, sem a página. Nos aplicativos ela costuma sumir, por isso o link do post leva ?de=reddit
+{ let r = ''; const RD = 'https://www.reddit.com';
+  try { const o = new URL(document.referrer); if (o.host && o.host !== location.host) r = /^com\.reddit\./.test(o.host) ? RD : `${o.protocol}//${o.host}`; } catch { }
+  if (new URLSearchParams(location.search).get('de') === 'reddit') { r = RD; try { history.replaceState(null, '', location.pathname + location.hash); } catch { } }
+  conta(location.pathname.replace(/index\.html$/, ''), { t: document.title, ...(r && { r }) }); }
 const show = (sel, v) => $$(sel).forEach(e => { e.hidden = !v; }), el = (t, txt) => { const e = document.createElement(t); if (txt) e.textContent = txt; return e; };
 show('[data-with-repo]', okRepo); if (okRepo) $$('a[data-repo]').forEach(a => { a.href = `https://github.com/${C.repo}${a.dataset.repo}`; });
 show('[data-with-goat]', okGoat); show('[data-without-goat]', !okGoat); show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `https://tally.so/r/${C.tally}`;
