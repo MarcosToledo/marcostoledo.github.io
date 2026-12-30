@@ -9,13 +9,13 @@ show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `htt
 const ED = { og: 'OG', machine: 'Machine' }, base = document.querySelector('script[src$="site.js"]').src.replace(/site\.js.*$/, '');
 const pronta = k => { const m = /^Remap(OG|Machine)V(\d+)$/.exec(C.montar?.[k] || ''); return m && m[1] === ED[k] ? { arq: m[0], v: m[2] } : null; };
 const mb = n => (n / 1048576).toLocaleString(pt ? 'pt-BR' : 'en-US', { maximumFractionDigits: 1 }) + ' MB';
-let abre, fecha = () => { };
+let abre;
 const botoes = () => $$('[data-baixa]').forEach(p => {
   const k = p.dataset.baixa, a = pronta(k);
   let b = p.firstChild;
-  if (!a) { const s = el('span', L(`${ED[k]} coming soon`, `${ED[k]} em breve`)); s.className = 'breve'; p.replaceChildren(s); return; }
-  if (!b) { b = el('button', L(`Build ${ED[k]} V${a.v}`, `Montar ${ED[k]} V${a.v}`)); b.onclick = () => abre(k); p.append(b); }
-  b.className = 'bt' + (document.body.dataset.ed !== k ? ' vaz' : '');
+  if (!a) { const s = el('span', p.closest('.ed') ? L('Coming soon', 'Em breve') : L(`${ED[k]} coming soon`, `${ED[k]} em breve`)); s.className = 'breve'; p.replaceChildren(s); return; }
+  if (!b) { b = el('button', L(`Download ${ED[k]} V${a.v}`, `Baixar ${ED[k]} V${a.v}`)); b.onclick = () => abre(k); p.append(b); }
+  b.className = 'bt';
 });
 if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.repo}/releases?per_page=30`).then(r => r.ok ? r.json() : Promise.reject()).then(rs => {
   const li = [];
@@ -31,15 +31,21 @@ if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.rep
 if (okGoat) { const s = el('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = `https://${C.goatcounter}.goatcounter.com/count`; document.head.append(s); }
 
 // A cadeia no alto da tela de efeito da OG: cada bloco abre o ajuste dele
-const NOMES = ['FX1', 'FX2', 'AMP', 'NR', 'CAB', 'EQ', 'FX3', 'DLY', 'RVB'], cadeia = (fora, pre) => NOMES.flatMap((n, b) => b === fora ? [] : [[17 + b * 85, 84, 85, 52, n, pre + b]]);
+const NOMES = ['FX1', 'FX2', 'AMP', 'NR', 'CAB', 'EQ', 'FX3', 'DLY', 'RVB'], cadeia = NOMES.map((n, b) => [17 + b * 85, 84, 85, 52, n]);
 if ($('viva')) {
-  const v = $('viva'), im = v.querySelector('img'), bs = cadeia(-1, '').map(([x, y, w, h, n], b) => { const q = el('button'); q.setAttribute('aria-label', n); q.setAttribute('aria-pressed', b === 1); q.style.cssText = `left:${x / 8}%;top:${y / 4.8}%;width:${w / 8}%;height:${h / 4.8}%`;
+  const v = $('viva'), im = v.querySelector('img'), bs = cadeia.map(([x, y, w, h, n], b) => { const q = el('button'); q.setAttribute('aria-label', n); q.setAttribute('aria-pressed', b === 1); q.style.cssText = `left:${x / 8}%;top:${y / 4.8}%;width:${w / 8}%;height:${h / 4.8}%`;
     q.onclick = () => { im.src = `${base}ef${b}.webp`; bs.forEach((o, i) => o.setAttribute('aria-pressed', i === b)); $('viva-diz').textContent = L(`${n} open. The chain is still there: tap another block.`, `${n} aberto. A cadeia continua ali: toque em outro bloco.`); }; return q; });
   v.append(...bs); $('viva-diz').textContent = L('Try it: tap AMP or DLY at the top of the screen. Machine has the chain in the same place.', 'Experimente: toque em AMP ou DLY no alto da tela. Na Machine, a cadeia fica no mesmo lugar.');
   new IntersectionObserver((e, o) => { if (e.some(i => i.isIntersecting)) { o.disconnect(); NOMES.forEach((_, b) => { new Image().src = `${base}ef${b}.webp`; }); } }, { rootMargin: '300px' }).observe(v);
 }
 
-// Primeira tela: cada footswitch liga um visual
+// As duas pedaleiras do topo: cada footswitch liga e desliga o efeito dele, como na pedaleira de verdade. Nunca troca de versão
+$$('.ped').forEach(p => {
+  const k = p.dataset.ed, on = [1, 0], im = p.querySelector('.lcd'), pinta = () => { im.src = `${base}${k}-${on.join('')}.webp`; on.forEach((v, i) => { p.classList.toggle('on' + (i + 1), !!v); bs[i].setAttribute('aria-pressed', !!v); }); };
+  const bs = ['DRIVE', 'DELAY'].map((n, i) => { const b = el('button'); b.className = 'fsb f' + (i + 1); b.setAttribute('aria-label', `Remap ${ED[k]}, footswitch ${i + 1}, ${n}`); b.onclick = () => { on[i] ^= 1; pinta(); }; return b; });
+  p.append(...bs); pinta(); p.addEventListener('pointerenter', () => ['00', '01', '11'].forEach(e => { new Image().src = `${base}${k}-${e}.webp`; }), { once: true });
+});
+
 if ($('lcd')) {
   const H = {
     tocar: L('Try it: tap DRIVE, open EDIT or hold the preset name.', 'Experimente: toque em DRIVE, abra o EDIT ou segure o nome do preset.'),
@@ -55,38 +61,9 @@ if ($('lcd')) {
   let P, fixo = null; const sync = () => { $('hint').textContent = H[fixo || P.s.tela]; fixo = null; };
   P = monta($('lcd'), m => { if (H[m] && m === m.toUpperCase()) fixo = m; setTimeout(sync, 0); });
 
-  // Remap OG: telas do emulador com áreas de toque [x, y, largura, altura, nome, vai para, segurar vai para]
-  const go = $('lcd-og'), volta = d => [8, 8, 165, 70, L('Back', 'Voltar'), d];
-  const OG = {
-    play: ['og-play', L('Try it: tap DELAY +1, tap the preset name or hold it.', 'Experimente: toque em DELAY +1, toque no nome do preset ou segure.'), [[210, 112, 380, 112, L('Preset name. Tap to edit, hold for quick controls', 'Nome do preset. Toque para editar, segure para os controles rápidos'), 'edit', 'quick'], [405, 370, 385, 105, L('Footswitch 2, delay and reverb', 'Footswitch 2, delay e reverb'), 'fs2']]],
-    quick: ['og-quick', L('Three controls you choose, without leaving the play screen. Tap CLOSE to go back.', 'Três controles à sua escolha, sem sair da tela de tocar. Toque em CLOSE para voltar.'), [[10, 415, 260, 62, L('Close', 'Fechar'), 'play']]],
-    edit: ['og-edit', L('The whole chain, from IN to OUT. Tap the DLY block or VOL.', 'A cadeia inteira, de IN a OUT. Toque no bloco DLY ou no VOL.'), [volta('play'), [326, 230, 150, 130, L('Delay block', 'Bloco de delay'), 'effect'], [640, 230, 152, 130, 'VOL', 'level']]],
-    effect: ['og-effect', L('Tap another block at the top to change pedals, or the model name to see all of them.', 'Toque em outro bloco lá em cima para trocar de pedal, ou no nome do modelo para ver todos.'), [volta('edit'), ...cadeia(7, 'e'), [300, 145, 420, 115, L('All models', 'Todos os modelos'), 'models']]],
-    models: ['og-models', L('Pick a model.', 'Escolha um modelo.'), [volta('effect'), [20, 95, 710, 380, L('Choose the model Sweetie', 'Escolher o modelo Sweetie'), 'effect']]],
-    level: ['og-level', L('Preset level and exact tempo, on one screen.', 'Volume do preset e tempo exato, numa tela só.'), [volta('edit')]] };
-  NOMES.forEach((n, b) => { if (b !== 7) OG['e' + b] = [`ef${b}`, L(`${n}. The chain stays at the top: tap another block.`, `${n}. A cadeia continua lá em cima: toque em outro bloco.`), [volta('edit'), ...cadeia(b, 'e')]]; });
-  let tela = 'play', fs2 = false; Object.values(OG).forEach(([i]) => { if (!i.startsWith('ef')) new Image().src = `${base}${i}.webp`; });
-  const og = (t, foco) => {
-    if (t === 'fs2') fs2 = !fs2; else tela = t; const [img, dica, areas] = OG[tela];
-    go.style.backgroundImage = `url("${base}${img}${tela === 'play' && !fs2 ? '-off' : ''}.webp")`; if (document.body.dataset.ed === 'og') $('hint').textContent = dica;
-    if (t === 'fs2') { go.lastChild.setAttribute('aria-pressed', fs2); return; }
-    go.replaceChildren(...areas.map(([x, y, w, h, nome, vai, segura]) => {
-      const b = el('button'); b.setAttribute('aria-label', nome); if (vai === 'fs2') b.setAttribute('aria-pressed', fs2); b.style.cssText = `left:${x / 8}%;top:${y / 4.8}%;width:${w / 8}%;height:${h / 4.8}%`; let tm, feito;
-      if (segura) { b.onpointerdown = () => { feito = false; tm = setTimeout(() => { feito = true; og(segura); }, 600); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(tm); b.oncontextmenu = e => e.preventDefault(); }
-      b.onclick = e => { if (!feito) og(vai === 'e7' ? 'effect' : vai, e.detail === 0); feito = false; }; return b;
-    })); if (foco) go.firstChild.focus();
-  };
-  // Ao entrar, um dedo aperta os dois footswitches, um de cada vez, para mostrar que eles trocam o visual
-  const aperta = k => { const b = $('sel-' + k); b.classList.remove('aperta'); void b.offsetWidth; b.classList.add('aperta'); };
-  let fila = [], tocou = false; const para = () => { tocou = true; fila.forEach(clearTimeout); fila = []; for (const j in ED) $('sel-' + j).classList.remove('chama'); };
-  const mostra = () => { if (tocou || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (!tocou) $('sel-og').classList.add('chama'); return; } const em = (t, f) => fila.push(setTimeout(f, t)); em(900, () => aperta('og')); em(1230, () => liga('og')); em(3300, () => aperta('machine')); em(3630, () => liga('machine')); em(4400, () => $('sel-og').classList.add('chama')); };
-  const liga = k => { document.body.dataset.ed = k; for (const j in ED) $('sel-' + j).setAttribute('aria-pressed', j === k); document.querySelector('meta[name=theme-color]').content = '#ffffff'; botoes(); k === 'og' ? og(tela) : sync(); };
-  for (const k in ED) $('sel-' + k).onclick = () => { para(); aperta(k); fecha(); liga(k); };
-  $$('[data-liga]').forEach(b => { b.onclick = () => $('sel-' + b.dataset.liga).click(); });
-  for (const e of ['pointerdown', 'keydown']) $('ped').addEventListener(e, para, { capture: true });
-  og('play'); liga('machine'); document.visibilityState === 'visible' ? mostra() : document.addEventListener('visibilitychange', mostra, { once: true });
+  sync(); botoes();
 
-  // Montar: a tela da pedaleira vira o lugar de soltar o arquivo
+  // Montar: uma janela busca o arquivo, monta e entrega o .bin
   const M = $('montador'), diz = (t, ruim) => { $('m-diz').textContent = t; $('m-diz').className = ruim ? 'ruim' : ''; }; let qual = null, url = null, vez = 0;
   const ERRO = {
     outro: L('That isn’t Hotone’s official V2.2. Download it again with the button in step 1.', 'Esse não é o V2.2 oficial da Hotone. Baixe de novo pelo botão do passo 1.'),
@@ -123,16 +100,12 @@ if ($('lcd')) {
       etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
     } catch (e) { if (v === vez) mao(ERRO[e.k] || ERRO.soma, true); }
   };
-  abre = k => { para(); qual = pronta(k); if (!qual) return; if (document.body.dataset.ed !== k) liga(k); $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; M.hidden = false; document.body.classList.add('montando'); $('hint').textContent = L('Installing erases your presets. Back them up before you install.', 'Instalar apaga os seus presets. Faça a cópia antes de instalar.'); $('mt').focus({ preventScroll: true }); const r = M.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) M.scrollIntoView({ block: 'center' }); if (C.oficial) usa(); else { limpa(); mao(); } };
-  fecha = foco => { if (M.hidden) return; limpa(); M.hidden = true; document.body.classList.remove('montando'); if (foco) document.querySelector(`.ed [data-baixa=${document.body.dataset.ed}] button`)?.focus(); document.body.dataset.ed === 'og' ? og(tela) : sync(); };
-  $('m-fecha').onclick = () => fecha(true); M.onkeydown = e => { if (e.key === 'Escape') fecha(true); }; $('m-meu').onclick = () => { limpa(); mao(); $('m-arq').focus(); };
+  abre = k => { qual = pronta(k); if (!qual) return; $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; M.showModal(); if (C.oficial) usa(); else { limpa(); mao(); } };
+  M.onclose = () => limpa(); M.onclick = e => { if (e.target === M) M.close(); };
+  $('m-fecha').onclick = () => M.close(); $('m-meu').onclick = () => { limpa(); mao(); $('m-arq').focus(); };
   $('m-arq').onchange = e => { const f = e.target.files[0]; if (f) usa(f); };
   $('m-salva').onclick = e => { if (C.previa) { e.preventDefault(); diz('O arquivo ficou pronto. A prévia não deixa salvar, o site deixa.'); return; } diz(L('Saved. Next, back up the pedal: see the install steps below.', 'Salvo. Agora faça a cópia da pedaleira: veja os passos abaixo.')); window.goatcounter?.count?.({ path: 'salvou-' + qual.arq, event: true }); };
-  for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { if (M.hidden) return; e.preventDefault(); M.classList.toggle('solta', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) usa(e.dataTransfer.files[0]); });
-
-  // Comparar: o fader revela um visual ou o outro
-  const f = $('fader'), r = f.querySelector('input'); r.oninput = () => f.style.setProperty('--x', r.value + '%');
-  $$('.abas button').forEach(b => { b.onclick = () => { $$('.abas button').forEach(c => c.setAttribute('aria-pressed', c === b)); $$('.par').forEach(p => { p.hidden = p.dataset.v !== b.dataset.v; }); }; });
+  for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { if (!M.open) return; e.preventDefault(); M.classList.toggle('solta', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) usa(e.dataTransfer.files[0]); });
 
   // Corte de som em escala: 120 ms de largura
   const onda = (ms, cor) => { let d = ''; for (let i = 0; i <= 600; i++) { const t = i / 5, z = Math.abs(t - 60) < ms / 2 ? 0 : 1, y = 50 - z * (26 * Math.sin(t * 1.25) + 13 * Math.sin(t * 2.9 + 1) + 6 * Math.sin(t * 6.1)); d += (i ? 'L' : 'M') + i * 2 + ' ' + y.toFixed(1); } return `<svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; };
