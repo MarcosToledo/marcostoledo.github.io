@@ -29,6 +29,6 @@ window.montaBin = (() => {
     const num = () => { let n = 0, s = 0, c; do { c = d[i++]; n += (c & 127) * 2 ** s; s += 7; } while (c & 128); return n; };
     while (i < d.length) { p += num(); const n = num(); out.set(d.subarray(i, i + n), p); i += n; p += n; }
     if (await sha(out) !== quer) throw erro('soma');
-    return out;
+    return { out, sha: quer };
   };
 })();

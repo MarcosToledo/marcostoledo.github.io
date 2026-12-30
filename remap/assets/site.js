@@ -1,12 +1,14 @@
+// O montador precisa de HTTPS (crypto.subtle): quem chegar por http é levado para https
+if (location.protocol === 'http:' && location.hostname.endsWith('.github.io')) location.replace('https:' + location.href.slice(5));
 {
 const C = window.REMAP || {}, pt = document.documentElement.lang.startsWith('pt'), $ = i => document.getElementById(i), $$ = s => document.querySelectorAll(s), L = (en, p) => pt ? p : en;
 const okRepo = /^[\w.-]+\/[\w.-]+$/.test(C.repo), okForm = /^\w+$/.test(C.tally), okGoat = /^[\w-]+$/.test(C.goatcounter);
 const show = (sel, v) => $$(sel).forEach(e => { e.hidden = !v; }), el = (t, txt) => { const e = document.createElement(t); if (txt) e.textContent = txt; return e; };
 show('[data-with-repo]', okRepo); if (okRepo) $$('a[data-repo]').forEach(a => { a.href = `https://github.com/${C.repo}${a.dataset.repo}`; });
-show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `https://tally.so/r/${C.tally}`;
+show('[data-with-goat]', okGoat); show('[data-without-goat]', !okGoat); show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `https://tally.so/r/${C.tally}`;
 
 // Cada versão pronta é montada aqui mesmo, na tela da pedaleira. O nome vem de config.js e as diferenças de assets/firmware/<nome>.js
-const ED = { og: 'OG', machine: 'Machine' }, base = document.querySelector('script[src$="site.js"]').src.replace(/site\.js.*$/, '');
+const ED = { og: 'OG', machine: 'Machine' }, base = document.querySelector('script[src*="site.js"]').src.replace(/site\.js.*$/, '');
 const pronta = k => { const m = /^Remap(OG|Machine)V(\d+)$/.exec(C.montar?.[k] || ''); return m && m[1] === ED[k] ? { arq: m[0], v: m[2] } : null; };
 const mb = n => (n / 1048576).toLocaleString(pt ? 'pt-BR' : 'en-US', { maximumFractionDigits: 1 }) + ' MB';
 const soEmu = n => (C.soEmulador || []).includes(n);
@@ -48,6 +50,12 @@ $$('.ped').forEach(p => {
   p.append(...bs); pinta(); p.addEventListener('pointerenter', () => ['00', '01', '11'].forEach(e => { new Image().src = `${base}ped-${k}-${e}.webp`; }), { once: true });
 });
 
+if ($('shas')) {
+  const vs = Object.keys(ED).map(pronta).filter(a => a && C.sha?.[a.arq]);
+  $('shas').append(...vs.flatMap(a => [el('dt', a.arq + '.bin'), el('dd', C.sha[a.arq])]));
+  if (vs[0]) $('cmd').textContent = `shasum -a 256 ${vs[0].arq}.bin\ncertutil -hashfile ${vs[0].arq}.bin SHA256`;
+}
+
 if ($('lcd')) {
   const H = {
     tocar: L('Try it: tap DRIVE, open EDIT or hold the preset name.', 'Experimente: toque em DRIVE, abra o EDIT ou segure o nome do preset.'),
@@ -84,7 +92,7 @@ if ($('lcd')) {
     try {
       const r = await fetch(C.oficial, { signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error('http');
       const tot = +r.headers.get('content-length') || 0, ps = [], l = r.body.getReader(); let n = 0;
-      for (;;) { const { done, value } = await l.read(); if (done) break; viva(); ps.push(value); n += value.length; if (tot) barra(Math.min(1, n / tot)); }
+      for (;;) { const { done, value } = await l.read(); if (done) break; viva(); ps.push(value); n += value.length; if (n > 5e7) throw new Error('grande'); if (tot) barra(Math.min(1, n / tot)); }
       return new Blob(ps);
     } finally { clearTimeout(tm); }
   };
@@ -97,7 +105,8 @@ if ($('lcd')) {
         try { f = await busca(x => { if (v === vez) B.value = x; }); } catch { if (v === vez) mao(C.previa ? 'O site busca este arquivo sozinho. Só na prévia isso é bloqueado, então faça estes dois passos para testar.' : L('Couldn’t get it from Hotone automatically. Do these two steps.', 'Não deu para buscar na Hotone automaticamente. Faça estes dois passos.')); return; }
         if (v !== vez) return; B.removeAttribute('value');
       }
-      diz(L('Checking and building…', 'Conferindo e montando…')); await traz(q.arq); const out = await montaBin(f, Uint8Array.from(atob(window.REMAP_DIF[q.arq]), c => c.charCodeAt(0))); if (v !== vez) return;
+      diz(L('Checking and building…', 'Conferindo e montando…')); await traz(q.arq); const { out, sha } = await montaBin(f, Uint8Array.from(atob(window.REMAP_DIF[q.arq]), c => c.charCodeAt(0))); if (v !== vez) return; if (sha !== C.sha?.[q.arq]) throw Object.assign(new Error('soma'), { k: 'soma' });
+      $('m-sha').textContent = L(`SHA-256 ${sha.slice(0, 8)}…${sha.slice(-8)}, the same as published.`, `SHA-256 ${sha.slice(0, 8)}…${sha.slice(-8)}, igual ao publicado.`);
       const blob = new Blob([out], { type: 'application/octet-stream' }); url = URL.createObjectURL(blob); const s = $('m-salva'); s.href = url; s.download = q.arq + '.bin'; s.textContent = L(`Save ${q.arq}.bin`, `Salvar ${q.arq}.bin`);
       $('m-salva').className = 'bt'; $('m-segue').hidden = true; etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
     } catch (e) { if (v === vez) mao(ERRO[e.k] || ERRO.soma, true); }
