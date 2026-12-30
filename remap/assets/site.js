@@ -41,9 +41,9 @@ if ($('viva')) {
 
 // As duas pedaleiras do topo: cada footswitch liga e desliga o efeito dele, como na pedaleira de verdade. Nunca troca de versão
 $$('.ped').forEach(p => {
-  const k = p.dataset.ed, on = [1, 0], im = p.querySelector('.lcd'), pinta = () => { im.src = `${base}${k}-${on.join('')}.webp`; on.forEach((v, i) => { p.classList.toggle('on' + (i + 1), !!v); bs[i].setAttribute('aria-pressed', !!v); }); };
+  const k = p.dataset.ed, on = [1, 0], im = p.querySelector('img'), pinta = () => { im.src = `${base}ped-${k}-${on.join('')}.webp`; on.forEach((v, i) => bs[i].setAttribute('aria-pressed', !!v)); };
   const bs = ['DRIVE', 'DELAY'].map((n, i) => { const b = el('button'); b.className = 'fsb f' + (i + 1); b.setAttribute('aria-label', `Remap ${ED[k]}, footswitch ${i + 1}, ${n}`); b.onclick = () => { on[i] ^= 1; pinta(); }; return b; });
-  p.append(...bs); pinta(); p.addEventListener('pointerenter', () => ['00', '01', '11'].forEach(e => { new Image().src = `${base}${k}-${e}.webp`; }), { once: true });
+  p.append(...bs); pinta(); p.addEventListener('pointerenter', () => ['00', '01', '11'].forEach(e => { new Image().src = `${base}ped-${k}-${e}.webp`; }), { once: true });
 });
 
 if ($('lcd')) {
@@ -56,7 +56,7 @@ if ($('lcd')) {
     nivel: L('Set the preset level, or tap the tempo.', 'Ajuste o volume do preset ou bata o tempo no TAP.'),
     presets: L('Tap to load a preset. Hold one to move it.', 'Toque para carregar um preset. Segure para mudar de lugar.'),
     menu: L('Tap EDIT SOUND, or TAP TEMPO in time with the music.', 'Toque em EDIT SOUND, ou em TAP TEMPO no ritmo da música.'),
-    ANTIGA: L('That screen works on the pedal but still has the older dark look, so this demo leaves it out.', 'Essa tela funciona na pedaleira, mas ainda tem o visual escuro antigo, então ficou fora desta demonstração.'),
+    ANTIGA: L('That screen is on the pedal, but not in this demo. You can see it in the picture further down.', 'Essa tela existe na pedaleira, mas não nesta demonstração. Você pode ver como ela é na imagem mais abaixo.'),
     PLANA: L('Flat parts only inform. Raised parts respond.', 'O que é plano só informa. O que tem relevo responde.') };
   let P, fixo = null; const sync = () => { $('hint').textContent = H[fixo || P.s.tela]; fixo = null; };
   P = monta($('lcd'), m => { if (H[m] && m === m.toUpperCase()) fixo = m; setTimeout(sync, 0); });
