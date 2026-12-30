@@ -2,7 +2,11 @@
 if (location.protocol === 'http:' && location.hostname.endsWith('.github.io')) location.replace('https:' + location.href.slice(5));
 {
 const C = window.REMAP || {}, pt = document.documentElement.lang.startsWith('pt'), $ = i => document.getElementById(i), $$ = s => document.querySelectorAll(s), L = (en, p) => pt ? p : en;
-const okRepo = /^[\w.-]+\/[\w.-]+$/.test(C.repo), okForm = /^\w+$/.test(C.tally), okGoat = /^[\w-]+$/.test(C.goatcounter);
+const okRepo = /^[\w.-]+\/[\w.-]+$/.test(C.repo), okForm = /^\w+$/.test(C.tally), okGoat = /^[a-z0-9-]+$/i.test(C.goatcounter);
+// Contagem: um aviso curto ao GoatCounter, sem script de terceiros e sem cookie. Vai só o que está aqui; se falhar ou for bloqueado, nada muda no site
+const conta = (p, extra) => { try { if (!okGoat || C.previa || navigator.webdriver || location.protocol !== 'https:') return; navigator.sendBeacon(`https://${C.goatcounter}.goatcounter.com/count?` + new URLSearchParams({ p, ...extra, rnd: Math.random().toString(36).slice(2, 7) })); } catch { } };
+const evento = (nome, titulo) => conta(nome, { e: 'true', t: titulo });
+{ let r = ''; try { const o = new URL(document.referrer); if (o.origin !== location.origin) r = o.origin; } catch { } conta(location.pathname.replace(/index\.html$/, ''), { t: document.title, ...(r && { r }) }); }
 const show = (sel, v) => $$(sel).forEach(e => { e.hidden = !v; }), el = (t, txt) => { const e = document.createElement(t); if (txt) e.textContent = txt; return e; };
 show('[data-with-repo]', okRepo); if (okRepo) $$('a[data-repo]').forEach(a => { a.href = `https://github.com/${C.repo}${a.dataset.repo}`; });
 show('[data-with-goat]', okGoat); show('[data-without-goat]', !okGoat); show('[data-with-form]', okForm); if (okForm && $('join')) $('join').href = `https://tally.so/r/${C.tally}`;
@@ -26,13 +30,11 @@ if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.rep
   for (const r of rs) for (const a of r.draft ? [] : r.assets) {
     const m = /^Remap(OG|Machine)V(\d+)-builder\.html$/.exec(a.name); if (!m || !a.browser_download_url.startsWith('https://github.com/')) continue;
     const k = m[1].toLowerCase(), v = +m[2];
-    const i = el('li'), q = el('a', `Remap ${m[1]} V${v}`); q.href = a.browser_download_url; q.dataset.goatcounterClick = `download-${k}-v${v}`;
+    const i = el('li'), q = el('a', `Remap ${m[1]} V${v}`); q.href = a.browser_download_url;
     i.append(q, `, ${new Date(r.published_at).toLocaleDateString(pt ? 'pt-BR' : 'en-US', { dateStyle: 'medium' })}, ${a.download_count.toLocaleString(pt ? 'pt-BR' : 'en-US')} ${a.download_count === 1 ? 'download' : 'downloads'}`); li.push(i);
   }
   if (li.length) { $('rel').querySelector('ul').replaceChildren(...li); $('rel').hidden = false; }
-  window.goatcounter?.bind_events?.();
 }).catch(() => { });
-if (okGoat) { const s = el('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = `https://${C.goatcounter}.goatcounter.com/count`; document.head.append(s); }
 
 // A cadeia no alto da tela de efeito da OG: cada bloco abre o ajuste dele
 const NOMES = ['FX1', 'FX2', 'AMP', 'NR', 'CAB', 'EQ', 'FX3', 'DLY', 'RVB'], cadeia = NOMES.map((n, b) => [17 + b * 85, 84, 85, 52, n]);
@@ -82,6 +84,7 @@ if ($('lcd')) {
     velho: L('This browser is too old for this. Update it or try another one.', 'Este navegador é antigo demais para isso. Atualize ou tente outro.'),
     soma: L('The result didn’t pass the check, so nothing was saved. Reload the page and try again.', 'O resultado não passou na conferência, então nada foi salvo. Recarregue a página e tente de novo.'),
     rede: L('Couldn’t load Remap’s part. Check your connection and choose the file again.', 'Não consegui carregar a parte da Remap. Veja a conexão e escolha o arquivo de novo.') };
+  const FALHA = { outro: 'escolheram um arquivo que não é o V2.2', zip: 'o .zip não abriu', velho: 'navegador antigo demais', soma: 'o resultado não passou na conferência', rede: 'a parte da Remap não carregou' }; // nomes que aparecem no painel da contagem
   const HOT = C.oficial || 'https://www.hotone.com/support/12?expand=2'; $('m-oficial').href = $('m-volta').href = HOT;
   // etapas: anda (buscando e montando), mao (a pessoa escolhe o arquivo), ok (pronto para salvar)
   const etapa = e => { M.className = e; }; let corta = null;
@@ -102,14 +105,14 @@ if ($('lcd')) {
     try {
       if (!f) {
         diz(L('Getting the official V2.2 from Hotone…', 'Buscando o V2.2 oficial na Hotone…'));
-        try { f = await busca(x => { if (v === vez) B.value = x; }); } catch { if (v === vez) mao(C.previa ? 'O site busca este arquivo sozinho. Só na prévia isso é bloqueado, então faça estes dois passos para testar.' : L('Couldn’t get it from Hotone automatically. Do these two steps.', 'Não deu para buscar na Hotone automaticamente. Faça estes dois passos.')); return; }
+        try { f = await busca(x => { if (v === vez) B.value = x; }); } catch { if (v !== vez) return; evento('falhou-hotone-' + q.arq, `${q.arq}: a busca na Hotone falhou`); mao(C.previa ? 'O site busca este arquivo sozinho. Só na prévia isso é bloqueado, então faça estes dois passos para testar.' : L('Couldn’t get it from Hotone automatically. Do these two steps.', 'Não deu para buscar na Hotone automaticamente. Faça estes dois passos.')); return; }
         if (v !== vez) return; B.removeAttribute('value');
       }
       diz(L('Checking and building…', 'Conferindo e montando…')); await traz(q.arq); const { out, sha } = await montaBin(f, Uint8Array.from(atob(window.REMAP_DIF[q.arq]), c => c.charCodeAt(0))); if (v !== vez) return; if (sha !== C.sha?.[q.arq]) throw Object.assign(new Error('soma'), { k: 'soma' });
       $('m-sha').textContent = L(`SHA-256 ${sha.slice(0, 8)}…${sha.slice(-8)}, the same as published.`, `SHA-256 ${sha.slice(0, 8)}…${sha.slice(-8)}, igual ao publicado.`);
       const blob = new Blob([out], { type: 'application/octet-stream' }); url = URL.createObjectURL(blob); const s = $('m-salva'); s.href = url; s.download = q.arq + '.bin'; s.textContent = L(`Save ${q.arq}.bin`, `Salvar ${q.arq}.bin`);
-      $('m-salva').className = 'bt'; $('m-segue').hidden = true; etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
-    } catch (e) { if (v === vez) mao(ERRO[e.k] || ERRO.soma, true); }
+      $('m-salva').className = 'bt'; $('m-segue').hidden = true; etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); evento('montou-' + q.arq, `${q.arq}: montado na página`);
+    } catch (e) { if (v !== vez) return; if (e.k !== 'pronto') evento(`falhou-${ERRO[e.k] ? e.k : 'soma'}-${q.arq}`, `${q.arq}: ${FALHA[e.k] || FALHA.soma}`); mao(ERRO[e.k] || ERRO.soma, true); }
   };
   abre = k => { qual = pronta(k); if (!qual) return; $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; $('m-teste').hidden = !soEmu(qual.arq); M.showModal(); if (C.oficial) usa(); else { limpa(); mao(); } };
   M.onclose = () => limpa(); M.onclick = e => { if (e.target === M) M.close(); };
@@ -117,7 +120,7 @@ if ($('lcd')) {
   $('m-arq').onchange = e => { const f = e.target.files[0]; if (f) usa(f); };
   const salvo = () => { $('m-salva').className = 'bt vaz'; $('m-segue').hidden = false; $('m-segue').focus({ preventScroll: true }); };
   $('m-segue').onclick = () => { M.close(); $('copia').scrollIntoView({ block: 'center' }); $('copia').firstChild.focus({ preventScroll: true }); };
-  $('m-salva').onclick = e => { salvo(); if (C.previa) { e.preventDefault(); diz('O arquivo ficou pronto. A prévia não deixa salvar, o site deixa.'); return; } diz(L('Saved. Your presets come next, before you install.', 'Salvo. Antes de instalar, copie os seus presets.')); window.goatcounter?.count?.({ path: 'salvou-' + qual.arq, event: true }); };
+  $('m-salva').onclick = e => { salvo(); if (C.previa) { e.preventDefault(); diz('O arquivo ficou pronto. A prévia não deixa salvar, o site deixa.'); return; } diz(L('Saved. Your presets come next, before you install.', 'Salvo. Antes de instalar, copie os seus presets.')); evento('baixou-' + qual.arq, `${qual.arq}: .bin baixado`); };
   for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { if (!M.open) return; e.preventDefault(); M.classList.toggle('solta', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) usa(e.dataTransfer.files[0]); });
 
   // Corte de som em escala: 120 ms de largura
