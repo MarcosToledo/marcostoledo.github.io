@@ -11,10 +11,11 @@ const pronta = k => { const m = /^Remap(OG|Machine)V(\d+)$/.exec(C.montar?.[k] |
 const mb = n => (n / 1048576).toLocaleString(pt ? 'pt-BR' : 'en-US', { maximumFractionDigits: 1 }) + ' MB';
 let abre, fecha = () => { };
 const botoes = () => $$('[data-baixa]').forEach(p => {
-  const k = p.dataset.baixa, a = pronta(k), hero = !!p.closest('.ed'); let b = p.firstChild;
-  if (!a) { const s = el('span', L(`${ED[k]} coming soon`, `${ED[k]} em breve`)); s.className = 'plano'; p.replaceChildren(s); return; }
-  if (!b) { b = el('button', L(`Build ${ED[k]} V${a.v}`, `Montar ${ED[k]} V${a.v}`)); b.onclick = () => abre(k); p.append(b, el('small', L('Makes the .bin here', 'Gera o .bin aqui'))); }
-  b.className = 'key' + (hero && document.body.dataset.ed !== k ? '' : ' luz');
+  const k = p.dataset.baixa, a = pronta(k);
+  let b = p.firstChild;
+  if (!a) { const s = el('span', L(`${ED[k]} coming soon`, `${ED[k]} em breve`)); s.className = 'breve'; p.replaceChildren(s); return; }
+  if (!b) { b = el('button', L(`Build ${ED[k]} V${a.v}`, `Montar ${ED[k]} V${a.v}`)); b.onclick = () => abre(k); p.append(b); }
+  b.className = 'bt' + (document.body.dataset.ed !== k ? ' vaz' : '');
 });
 if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.repo}/releases?per_page=30`).then(r => r.ok ? r.json() : Promise.reject()).then(rs => {
   const li = [];
@@ -65,9 +66,15 @@ if ($('lcd')) {
       b.onclick = e => { if (!feito) og(vai, e.detail === 0); feito = false; }; return b;
     })); if (foco) go.firstChild.focus();
   };
-  const liga = k => { document.body.dataset.ed = k; for (const j in ED) $('sel-' + j).setAttribute('aria-pressed', j === k); document.querySelector('meta[name=theme-color]').content = k === 'og' ? '#5B554A' : '#EEEADD'; botoes(); k === 'og' ? og(tela) : sync(); };
-  for (const k in ED) $('sel-' + k).onclick = () => { fecha(); liga(k); };
-  og('play'); liga('machine');
+  // Ao entrar, um dedo aperta os dois footswitches, um de cada vez, para mostrar que eles trocam o visual
+  const aperta = k => { const b = $('sel-' + k); b.classList.remove('aperta'); void b.offsetWidth; b.classList.add('aperta'); };
+  let fila = [], tocou = false; const para = () => { tocou = true; fila.forEach(clearTimeout); fila = []; for (const j in ED) $('sel-' + j).classList.remove('chama'); };
+  const mostra = () => { if (tocou || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (!tocou) $('sel-og').classList.add('chama'); return; } const em = (t, f) => fila.push(setTimeout(f, t)); em(900, () => aperta('og')); em(1230, () => liga('og')); em(3300, () => aperta('machine')); em(3630, () => liga('machine')); em(4400, () => $('sel-og').classList.add('chama')); };
+  const liga = k => { document.body.dataset.ed = k; for (const j in ED) $('sel-' + j).setAttribute('aria-pressed', j === k); document.querySelector('meta[name=theme-color]').content = '#ffffff'; botoes(); k === 'og' ? og(tela) : sync(); };
+  for (const k in ED) $('sel-' + k).onclick = () => { para(); aperta(k); fecha(); liga(k); };
+  $$('[data-liga]').forEach(b => { b.onclick = () => $('sel-' + b.dataset.liga).click(); });
+  for (const e of ['pointerdown', 'keydown']) $('ped').addEventListener(e, para, { capture: true });
+  og('play'); liga('machine'); document.visibilityState === 'visible' ? mostra() : document.addEventListener('visibilitychange', mostra, { once: true });
 
   // Montar: a tela da pedaleira vira o lugar de soltar o arquivo
   const M = $('montador'), diz = (t, ruim) => { $('m-diz').textContent = t; $('m-diz').className = ruim ? 'ruim' : ''; }; let qual = null, url = null, vez = 0;
@@ -106,7 +113,7 @@ if ($('lcd')) {
       etapa('ok'); diz(L(`Ready and checked, ${mb(out.length)}.`, `Pronto e conferido, ${mb(out.length)}.`)); s.focus({ preventScroll: true }); window.goatcounter?.count?.({ path: 'montou-' + q.arq, event: true });
     } catch (e) { if (v === vez) mao(ERRO[e.k] || ERRO.soma, true); }
   };
-  abre = k => { qual = pronta(k); if (!qual) return; if (document.body.dataset.ed !== k) liga(k); $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; M.hidden = false; document.body.classList.add('montando'); $('hint').textContent = L('Installing erases your presets. Back them up before you install.', 'Instalar apaga os seus presets. Faça a cópia antes de instalar.'); $('mt').focus({ preventScroll: true }); const r = M.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) M.scrollIntoView({ block: 'center' }); if (C.oficial) usa(); else { limpa(); mao(); } };
+  abre = k => { para(); qual = pronta(k); if (!qual) return; if (document.body.dataset.ed !== k) liga(k); $('mt').textContent = `Remap ${ED[k]} V${qual.v}`; M.hidden = false; document.body.classList.add('montando'); $('hint').textContent = L('Installing erases your presets. Back them up before you install.', 'Instalar apaga os seus presets. Faça a cópia antes de instalar.'); $('mt').focus({ preventScroll: true }); const r = M.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) M.scrollIntoView({ block: 'center' }); if (C.oficial) usa(); else { limpa(); mao(); } };
   fecha = foco => { if (M.hidden) return; limpa(); M.hidden = true; document.body.classList.remove('montando'); if (foco) document.querySelector(`.ed [data-baixa=${document.body.dataset.ed}] button`)?.focus(); document.body.dataset.ed === 'og' ? og(tela) : sync(); };
   $('m-fecha').onclick = () => fecha(true); M.onkeydown = e => { if (e.key === 'Escape') fecha(true); }; $('m-meu').onclick = () => { limpa(); mao(); $('m-arq').focus(); };
   $('m-arq').onchange = e => { const f = e.target.files[0]; if (f) usa(f); };
@@ -118,7 +125,7 @@ if ($('lcd')) {
   $$('.abas button').forEach(b => { b.onclick = () => { $$('.abas button').forEach(c => c.setAttribute('aria-pressed', c === b)); $$('.par').forEach(p => { p.hidden = p.dataset.v !== b.dataset.v; }); }; });
 
   // Corte de som em escala: 120 ms de largura
-  const onda = (ms, cor) => { let d = ''; for (let i = 0; i <= 600; i++) { const t = i / 5, z = Math.abs(t - 60) < ms / 2 ? 0 : 1, y = 50 - z * (26 * Math.sin(t * 1.25) + 13 * Math.sin(t * 2.9 + 1) + 6 * Math.sin(t * 6.1)); d += (i ? 'L' : 'M') + i * 2 + ' ' + y.toFixed(1); } return `<svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; };
-  $('ondas').innerHTML = `<div><b>${L('Before', 'Antes')}<span>29 ms</span></b>${onda(29)}</div><div class="r"><b>Remap<span>${L('7–9 ms', '7–9 ms')}</span></b>${onda(8)}</div>`;
+  const onda = (ms, cor) => { let d = ''; for (let i = 0; i <= 600; i++) { const t = i / 5, z = Math.abs(t - 60) < ms / 2 ? 0 : 1, y = 50 - z * (26 * Math.sin(t * 1.25) + 13 * Math.sin(t * 2.9 + 1) + 6 * Math.sin(t * 6.1)); d += (i ? 'L' : 'M') + i * 2 + ' ' + y.toFixed(1); } return `<svg viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; };
+  $('ondas').innerHTML = `<div><b>${L('Before', 'Antes')}<span>29 ms</span></b>${onda(29)}</div><div><b>Remap<span>${L('7–9 ms', '7–9 ms')}</span></b>${onda(8)}</div>`;
 }
 }
