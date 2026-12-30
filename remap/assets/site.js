@@ -30,6 +30,15 @@ if (okRepo && !C.previa && $('rel')) fetch(`https://api.github.com/repos/${C.rep
 }).catch(() => { });
 if (okGoat) { const s = el('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = `https://${C.goatcounter}.goatcounter.com/count`; document.head.append(s); }
 
+// A cadeia no alto da tela de efeito da OG: cada bloco abre o ajuste dele
+const NOMES = ['FX1', 'FX2', 'AMP', 'NR', 'CAB', 'EQ', 'FX3', 'DLY', 'RVB'], cadeia = (fora, pre) => NOMES.flatMap((n, b) => b === fora ? [] : [[17 + b * 85, 84, 85, 52, n, pre + b]]);
+if ($('viva')) {
+  const v = $('viva'), im = v.querySelector('img'), bs = cadeia(-1, '').map(([x, y, w, h, n], b) => { const q = el('button'); q.setAttribute('aria-label', n); q.setAttribute('aria-pressed', b === 1); q.style.cssText = `left:${x / 8}%;top:${y / 4.8}%;width:${w / 8}%;height:${h / 4.8}%`;
+    q.onclick = () => { im.src = `${base}ef${b}.webp`; bs.forEach((o, i) => o.setAttribute('aria-pressed', i === b)); $('viva-diz').textContent = L(`${n} open. The chain is still there: tap another block.`, `${n} aberto. A cadeia continua ali: toque em outro bloco.`); }; return q; });
+  v.append(...bs); $('viva-diz').textContent = L('Try it: tap AMP or DLY at the top of the screen. Machine has the chain in the same place.', 'Experimente: toque em AMP ou DLY no alto da tela. Na Machine, a cadeia fica no mesmo lugar.');
+  new IntersectionObserver((e, o) => { if (e.some(i => i.isIntersecting)) { o.disconnect(); NOMES.forEach((_, b) => { new Image().src = `${base}ef${b}.webp`; }); } }, { rootMargin: '300px' }).observe(v);
+}
+
 // Primeira tela: cada footswitch liga um visual
 if ($('lcd')) {
   const H = {
@@ -52,10 +61,11 @@ if ($('lcd')) {
     play: ['og-play', L('Try it: tap DELAY +1, tap the preset name or hold it.', 'Experimente: toque em DELAY +1, toque no nome do preset ou segure.'), [[210, 112, 380, 112, L('Preset name. Tap to edit, hold for quick controls', 'Nome do preset. Toque para editar, segure para os controles rápidos'), 'edit', 'quick'], [405, 370, 385, 105, L('Footswitch 2, delay and reverb', 'Footswitch 2, delay e reverb'), 'fs2']]],
     quick: ['og-quick', L('Three controls you choose, without leaving the play screen. Tap CLOSE to go back.', 'Três controles à sua escolha, sem sair da tela de tocar. Toque em CLOSE para voltar.'), [[10, 415, 260, 62, L('Close', 'Fechar'), 'play']]],
     edit: ['og-edit', L('The whole chain, from IN to OUT. Tap the DLY block or VOL.', 'A cadeia inteira, de IN a OUT. Toque no bloco DLY ou no VOL.'), [volta('play'), [326, 230, 150, 130, L('Delay block', 'Bloco de delay'), 'effect'], [640, 230, 152, 130, 'VOL', 'level']]],
-    effect: ['og-effect', L('Tap the model name to see all of them.', 'Toque no nome do modelo para ver todos.'), [volta('edit'), [300, 145, 420, 115, L('All models', 'Todos os modelos'), 'models']]],
+    effect: ['og-effect', L('Tap another block at the top to change pedals, or the model name to see all of them.', 'Toque em outro bloco lá em cima para trocar de pedal, ou no nome do modelo para ver todos.'), [volta('edit'), ...cadeia(7, 'e'), [300, 145, 420, 115, L('All models', 'Todos os modelos'), 'models']]],
     models: ['og-models', L('Pick a model.', 'Escolha um modelo.'), [volta('effect'), [20, 95, 710, 380, L('Choose the model Sweetie', 'Escolher o modelo Sweetie'), 'effect']]],
     level: ['og-level', L('Preset level and exact tempo, on one screen.', 'Volume do preset e tempo exato, numa tela só.'), [volta('edit')]] };
-  let tela = 'play', fs2 = false; Object.values(OG).forEach(([i]) => { new Image().src = `${base}${i}.webp`; });
+  NOMES.forEach((n, b) => { if (b !== 7) OG['e' + b] = [`ef${b}`, L(`${n}. The chain stays at the top: tap another block.`, `${n}. A cadeia continua lá em cima: toque em outro bloco.`), [volta('edit'), ...cadeia(b, 'e')]]; });
+  let tela = 'play', fs2 = false; Object.values(OG).forEach(([i]) => { if (!i.startsWith('ef')) new Image().src = `${base}${i}.webp`; });
   const og = (t, foco) => {
     if (t === 'fs2') fs2 = !fs2; else tela = t; const [img, dica, areas] = OG[tela];
     go.style.backgroundImage = `url("${base}${img}${tela === 'play' && !fs2 ? '-off' : ''}.webp")`; if (document.body.dataset.ed === 'og') $('hint').textContent = dica;
@@ -63,7 +73,7 @@ if ($('lcd')) {
     go.replaceChildren(...areas.map(([x, y, w, h, nome, vai, segura]) => {
       const b = el('button'); b.setAttribute('aria-label', nome); if (vai === 'fs2') b.setAttribute('aria-pressed', fs2); b.style.cssText = `left:${x / 8}%;top:${y / 4.8}%;width:${w / 8}%;height:${h / 4.8}%`; let tm, feito;
       if (segura) { b.onpointerdown = () => { feito = false; tm = setTimeout(() => { feito = true; og(segura); }, 600); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(tm); b.oncontextmenu = e => e.preventDefault(); }
-      b.onclick = e => { if (!feito) og(vai, e.detail === 0); feito = false; }; return b;
+      b.onclick = e => { if (!feito) og(vai === 'e7' ? 'effect' : vai, e.detail === 0); feito = false; }; return b;
     })); if (foco) go.firstChild.focus();
   };
   // Ao entrar, um dedo aperta os dois footswitches, um de cada vez, para mostrar que eles trocam o visual
