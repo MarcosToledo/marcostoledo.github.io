@@ -1,6 +1,8 @@
-// Preencha para ligar cada parte do site. Vazio = a parte fica desligada e a página diz que ainda não saiu.
+// Preencha para ligar cada parte do site. Vazio = a parte fica desligada.
 window.REMAP = {
-  repo: '',        // ex.: 'MarcosToledo/remap', só depois de o repositório ser público  -> liga os downloads (GitHub Releases) e os links do código
-  tally: '',       // ex.: 'wAbCdE'             -> liga o cadastro (código do formulário em tally.so/r/CÓDIGO)
-  goatcounter: '', // ex.: 'remap'              -> liga a contagem de visitas (remap.goatcounter.com)
+  repo: 'MarcosToledo/remap', // links do código
+  montar: { og: '', machine: '' }, // ex.: og: 'RemapOGV4' -> liga o botão Montar. Antes, rode src/diferencas.py com o .remap da versão
+  oficial: 'https://res.hotoneaudio.com/prod/support/Ampero%20Mini_firmware_V2.2.1773025831434.zip', // V2.2 no servidor da Hotone. Vazio = página de suporte
+  tally: '',       // ex.: 'wAbCdE'  -> liga o cadastro (código do formulário em tally.so/r/CÓDIGO)
+  goatcounter: '', // ex.: 'remap'   -> liga a contagem de visitas e de firmwares montados (remap.goatcounter.com)
 };
