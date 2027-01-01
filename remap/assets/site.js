@@ -56,6 +56,34 @@ $$('.ped').forEach(p => {
   p.append(...bs); pinta(); p.addEventListener('pointerenter', () => ['00', '01', '11'].forEach(e => { new Image().src = `${base}ped-${k}-${e}.webp`; }), { once: true });
 });
 
+// Aviso de novidade: a página levanta a ponta, como um tapete, e o aviso amarelo aparece embaixo. Sai com "Ok, já vi" ou arrastando para baixo, e só volta na próxima novidade
+if ($('novo') && C.aviso) {
+  const N = $('novo'), id = N.dataset.id, ps = N.querySelectorAll('path'), D = N.querySelector('.novo-d'), mais = N.querySelector('.novo-mais'), calmo = matchMedia('(prefers-reduced-motion:reduce)'), FOLGA = 16;
+  let a = 0, c = 1, roda = 0; // a: quanto a ponta levantou, em px; c: curva da ponta
+  const alto = () => N.offsetHeight - FOLGA, pinta = () => {
+    const w = N.clientWidth, h = N.offsetHeight, ys = Array.from({ length: 33 }, (_, i) => { const x = i / 32; return [x * w, Math.max(0, h - a * (1 - c * (2 * x - 1) ** 2))]; });
+    N.style.clipPath = `polygon(${ys.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join()},100% 100%,0 100%)`;
+    D.style.opacity = Math.min(1, Math.max(0, (a - 56) / 50)); // o texto só aparece depois da espiada
+    ps.forEach(p => p.setAttribute('d', 'M' + ys.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')));
+  };
+  const curva = () => Math.min(.5, 12 / Math.max(1, alto()));
+  const vai = (passos, fim) => { cancelAnimationFrame(roda); if (calmo.matches) { [, a, c] = passos.at(-1); pinta(); fim?.(); return; }
+    let i = 0, t0 = performance.now(), a0 = a, c0 = c; const q = t => { const [ms, a1, c1, mola] = passos[i], k = Math.min(1, Math.max(0, (t - t0) / ms)), e = mola ? 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2 : k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+      a = a0 + (a1 - a0) * e; c = c0 + (c1 - c0) * Math.min(1, e); pinta(); if (k === 1) { if (++i === passos.length) { fim?.(); return; } t0 = t; a0 = a; c0 = c; } roda = requestAnimationFrame(q); }; roda = requestAnimationFrame(q); };
+  const some = () => { try { if (!C.previa) localStorage.setItem('remap-aviso', id); } catch { } const f = N.contains(document.activeElement); vai([[90, a + 6, c], [300, 0, 1]], () => { N.hidden = true; if (f) document.querySelector('.logo').focus({ preventScroll: true }); }); };
+  const abreMais = v => { const h = N.offsetHeight; $('novo-m').hidden = !v; mais.setAttribute('aria-expanded', v); mais.hidden = v; a = Math.min(a, h); pinta(); };
+  const chama = () => { N.hidden = false; abreMais(false); a = 0; c = 1; pinta(); const p = Math.min(52, alto() * .4); vai([[300, p, 1], [170, p * .45, 1], [170, p, 1], [170, p * .45, 1], [300, p * .6, 1], [620, alto(), curva(), 1]]); };
+  N.querySelector('.novo-ok').onclick = some; N.onkeydown = e => { if (e.key === 'Escape') some(); };
+  mais.onclick = () => { abreMais(true); N.querySelector('.novo-ok').focus({ preventScroll: true }); vai([[420, alto(), curva(), 1]]); };
+  let y0 = null, a0 = 0, tq = 0; N.onpointerdown = e => { if (e.button || e.target.closest('button')) return; cancelAnimationFrame(roda); y0 = e.clientY; a0 = a; tq = e.timeStamp; N.setPointerCapture(e.pointerId); };
+  N.onpointermove = e => { if (y0 === null) return; const d = e.clientY - y0; a = Math.max(0, Math.min(N.offsetHeight, a0 - (d > 0 ? d : d * .2))); pinta(); };
+  N.onpointerup = N.onpointercancel = e => { if (y0 === null) return; const d = e.clientY - y0; y0 = null; if (e.type === 'pointerup' && (d > alto() * .35 || d > 24 && d / (e.timeStamp - tq) > .5)) some(); else vai([[320, alto(), curva(), 1]]); };
+  addEventListener('resize', () => { if (!N.hidden && y0 === null) { cancelAnimationFrame(roda); a = alto(); c = curva(); pinta(); } });
+  let visto = false; try { visto = !C.previa && localStorage.getItem('remap-aviso') === id; } catch { }
+  if (!visto) setTimeout(() => { if (!$('montador')?.open) chama(); }, 1100);
+  if (C.previa) window.REMAP_AVISO = chama;
+}
+
 if ($('shas')) {
   const vs = Object.keys(ED).map(pronta).filter(a => a && C.sha?.[a.arq]);
   $('shas').append(...vs.flatMap(a => [el('dt', a.arq + '.bin'), el('dd', C.sha[a.arq])]));
